@@ -5,6 +5,9 @@ import com.devdelima.cinemaapi.movie.dto.MovieResponseDTO;
 import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
 import com.devdelima.cinemaapi.movie.service.MovieService;
+import com.devdelima.cinemaapi.shared.response.ApiResponse;
+import com.devdelima.cinemaapi.shared.response.ApiResponseFactory;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,30 +33,49 @@ import java.util.UUID;
 @RequestMapping("/api/movies")
 public class MovieController {
     private final MovieService movieService;
+    private final ApiResponseFactory responseFactory;
 
     @PostMapping
-    public ResponseEntity<MovieResponseDTO> create(@RequestBody @Valid CreateMovieRequestDTO request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(movieService.create(request));
+    public ResponseEntity<ApiResponse<MovieResponseDTO>> create(@RequestBody @Valid CreateMovieRequestDTO request, HttpServletRequest httpRequest){
+        return responseFactory.success(
+                HttpStatus.CREATED,
+                "Movie created successfully",
+                httpRequest,
+                movieService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<Page<MovieResponseDTO>> search(
+    public ResponseEntity<ApiResponse<Page<MovieResponseDTO>>> search(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String genre,
             @RequestParam(required = false) AgeRating ageRating,
-            @PageableDefault(size = 10, sort = "title") Pageable pageable){
-        return ResponseEntity.ok(movieService.search(title, genre, ageRating, pageable));
+            @PageableDefault(size = 10, sort = "title") Pageable pageable,
+            HttpServletRequest httpRequest){
+
+        return responseFactory.success(
+                HttpStatus.OK,
+                "Movies retrieve successfully",
+                httpRequest,
+                movieService.search(title, genre, ageRating, pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MovieResponseDTO> findById(@PathVariable UUID id){
-        return ResponseEntity.ok(movieService.findById(id));
+    public ResponseEntity<ApiResponse<MovieResponseDTO>> findById(@PathVariable UUID id, HttpServletRequest httpRequest){
+        return responseFactory.success(
+                HttpStatus.OK,
+                "Movie retrieve successfully",
+                httpRequest,
+                movieService.findById(id));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<MovieResponseDTO> update(
-            @PathVariable UUID id, @RequestBody @Valid UpdateMovieRequestDto request){
-        return ResponseEntity.ok(movieService.update(id, request));
+    public ResponseEntity<ApiResponse<MovieResponseDTO>> update(
+            @PathVariable UUID id, @RequestBody @Valid UpdateMovieRequestDto request, HttpServletRequest httpRequest){
+        return responseFactory.success(
+                HttpStatus.OK,
+                "Movie updated successfully",
+                httpRequest,
+                movieService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
