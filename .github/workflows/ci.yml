@@ -6,8 +6,6 @@ on:
       - main
 
   pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -26,21 +24,16 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: cinema_api
-          POSTGRES_USER: cinema
-          POSTGRES_PASSWORD: cinema
+          POSTGRES_DB: cinema_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U cinema -d cinema_api"
+          --health-cmd "pg_isready -U postgres -d cinema_db"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/cinema_api
-      SPRING_DATASOURCE_USERNAME: cinema
-      SPRING_DATASOURCE_PASSWORD: cinema
 
     steps:
       - name: Checkout code
