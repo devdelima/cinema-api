@@ -60,15 +60,22 @@ public class MovieService {
         var movie = movieRepository.findById(id).orElseThrow(
                 () -> new MovieNotFoundException(id));
 
+        if(request.title() != null
+                && !request.title().equalsIgnoreCase(movie.getTitle())
+                && movieRepository.existsByTitleIgnoreCase(request.title())){
+            throw new TitleAlreadyExistsException(request.title());
+        }
+
         movie.update(request);
 
-        var updatedMovie = movieRepository.save(movie);
-        return MovieMapper.toResponse(updatedMovie);
+        return MovieMapper.toResponse(movieRepository.save(movie));
     }
 
     // Delete movie
     @Transactional
     public void delete(UUID id){
-        movieRepository.deleteById(id);
+        var movie = movieRepository.findById(id).orElseThrow(
+                () -> new MovieNotFoundException(id));
+        movieRepository.delete(movie);
     }
 }
