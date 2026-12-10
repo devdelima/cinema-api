@@ -3,6 +3,8 @@ package com.devdelima.cinemaapi.movie.service;
 import com.devdelima.cinemaapi.movie.dto.CreateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.dto.MovieResponseDTO;
 import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.exception.MovieNotFoundException;
+import com.devdelima.cinemaapi.movie.exception.TitleAlreadyExistsException;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
 import com.devdelima.cinemaapi.movie.repository.MovieRepository;
 import com.devdelima.cinemaapi.movie.service.mapper.MovieMapper;
@@ -26,7 +28,7 @@ public class MovieService {
         var exists = movieRepository.existsByTitleIgnoreCase(request.title());
 
         if(exists){
-            throw new RuntimeException("Title already exists");
+            throw new TitleAlreadyExistsException(request.title());
         }
 
         var movie = MovieMapper.toEntity(request);
@@ -44,7 +46,7 @@ public class MovieService {
     // Find by ID
     public MovieResponseDTO findById(UUID id){
         var movie = movieRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Movie with id " + id + " not found!"));
+                () -> new MovieNotFoundException(id));
 
         return MovieMapper.toResponse(movie);
     }
@@ -52,7 +54,7 @@ public class MovieService {
     //Find by exactly title
     public MovieResponseDTO findByTitle(String title){
         var movie = movieRepository.findByTitle(title).orElseThrow(
-                () -> new RuntimeException("Movie with title " + title + " not found!"));
+                () -> new MovieNotFoundException(title));
 
         return MovieMapper.toResponse(movie);
     }
@@ -82,7 +84,7 @@ public class MovieService {
     @Transactional
     public MovieResponseDTO update(UUID id, UpdateMovieRequestDto request){
         var movie = movieRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Movie with id " + id + " not found!"));
+                () -> new MovieNotFoundException(id));
 
         movie.update(request);
 
