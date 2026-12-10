@@ -1,7 +1,7 @@
 CREATE TABLE movies
 (
     id               UUID PRIMARY KEY,
-    title            VARCHAR(100) NOT NULL,
+    title            VARCHAR(100) NOT NULL UNIQUg,
     description      TEXT,
     duration_minutes INTEGER      NOT NULL,
     genre            VARCHAR(25)  NOT NULL,
