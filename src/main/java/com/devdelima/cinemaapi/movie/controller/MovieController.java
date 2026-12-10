@@ -54,7 +54,7 @@ public class MovieController {
 
         return responseFactory.success(
                 HttpStatus.OK,
-                "Movies retrieve successfully",
+                "Movies retrieved successfully",
                 httpRequest,
                 movieService.search(title, genre, ageRating, pageable));
     }
@@ -63,7 +63,7 @@ public class MovieController {
     public ResponseEntity<ApiResponse<MovieResponseDTO>> findById(@PathVariable UUID id, HttpServletRequest httpRequest){
         return responseFactory.success(
                 HttpStatus.OK,
-                "Movie retrieve successfully",
+                "Movie retrieved successfully",
                 httpRequest,
                 movieService.findById(id));
     }

@@ -12,7 +12,11 @@ public class ApiResponseFactory {
             String message,
             HttpServletRequest request,
             T data){
-        var response = ApiResponse.success(status, message, request.getRequestURI(), data);
+        var response = ApiResponse.success(
+                status.value(),
+                message,
+                request.getRequestURI(),
+                data);
 
         return ResponseEntity.status(status).body(response);
     }
