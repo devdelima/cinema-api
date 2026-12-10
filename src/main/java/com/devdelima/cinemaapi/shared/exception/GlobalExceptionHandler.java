@@ -5,9 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 import java.util.List;
@@ -81,6 +83,28 @@ public class GlobalExceptionHandler {
                 ex.getMessage());
 
         return buildResponse(HttpStatus.CONFLICT, "A record with the same unique value already exists", request, null);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest request){
+        var message = "Invalid value for parameter: " + ex.getName();
+
+        log.warn("Invalid request parameter on [{} {}]: {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                message);
+
+        return buildResponse(HttpStatus.BAD_REQUEST, message, request, null);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest request){
+        log.warn("Invalid request body on [{} {}]: {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage());
+
+        return buildResponse(HttpStatus.BAD_REQUEST, "Malformed or invalid request body", request, null);
     }
 
     private ResponseEntity<ErrorResponse> buildResponse(
