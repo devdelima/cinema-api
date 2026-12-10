@@ -37,35 +37,17 @@ public class MovieController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<MovieResponseDTO>> findAll(@PageableDefault(size = 10, sort = "title") Pageable pageable){
-        return ResponseEntity.ok(movieService.findAll(pageable));
+    public ResponseEntity<Page<MovieResponseDTO>> search(
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) AgeRating ageRating,
+            @PageableDefault(size = 10, sort = "title") Pageable pageable){
+        return ResponseEntity.ok(movieService.search(title, genre, ageRating, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> findById(@PathVariable UUID id){
         return ResponseEntity.ok(movieService.findById(id));
-    }
-
-    @GetMapping("/title")
-    public ResponseEntity<MovieResponseDTO> findByTitle(@RequestParam String title){
-        return ResponseEntity.ok(movieService.findByTitle(title));
-    }
-
-    @GetMapping("/search")
-    public ResponseEntity<Page<MovieResponseDTO>> searchByTitle(@RequestParam String title, @PageableDefault(size = 10, sort = "title") Pageable pageable){
-        return ResponseEntity.ok(movieService.searchByTitle(title, pageable));
-    }
-
-    @GetMapping("/genre/{genre}")
-    public ResponseEntity<Page<MovieResponseDTO>> searchByGenre(
-            @PathVariable String genre, @PageableDefault(size = 10, sort = "title") Pageable pageable){
-        return ResponseEntity.ok(movieService.searchByGenre(genre, pageable));
-    }
-
-    @GetMapping("/age-rating/{ageRating}")
-    public ResponseEntity<Page<MovieResponseDTO>> searchByAgeRating(
-            @PathVariable AgeRating ageRating, @PageableDefault(size = 10, sort = "title") Pageable pageable){
-        return ResponseEntity.ok(movieService.searchByAgeRating(ageRating, pageable));
     }
 
     @PatchMapping("/{id}")

@@ -7,6 +7,7 @@ import com.devdelima.cinemaapi.movie.exception.MovieNotFoundException;
 import com.devdelima.cinemaapi.movie.exception.TitleAlreadyExistsException;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
 import com.devdelima.cinemaapi.movie.repository.MovieRepository;
+import com.devdelima.cinemaapi.movie.service.specification.MovieSpecification;
 import com.devdelima.cinemaapi.movie.service.mapper.MovieMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -38,11 +39,6 @@ public class MovieService {
         return MovieMapper.toResponse(savedMovie);
     }
 
-    // Find all
-    public Page<MovieResponseDTO> findAll(Pageable pageable){
-        return movieRepository.findAll(pageable).map(MovieMapper::toResponse);
-    }
-
     // Find by ID
     public MovieResponseDTO findById(UUID id){
         var movie = movieRepository.findById(id).orElseThrow(
@@ -51,33 +47,11 @@ public class MovieService {
         return MovieMapper.toResponse(movie);
     }
 
-    //Find by exactly title
-    public MovieResponseDTO findByTitle(String title){
-        var movie = movieRepository.findByTitle(title).orElseThrow(
-                () -> new MovieNotFoundException(title));
 
-        return MovieMapper.toResponse(movie);
-    }
+    public Page<MovieResponseDTO> search(String title, String genre, AgeRating ageRating, Pageable pageable){
+        var specification = MovieSpecification.withFilters(title, genre, ageRating);
 
-    // Find by title containing
-    public Page<MovieResponseDTO> searchByTitle(String title, Pageable pageable){
-        var movies = movieRepository.findByTitleContainingIgnoreCase(title, pageable);
-
-        return movies.map(MovieMapper::toResponse);
-    }
-
-    // Find by gender
-    public Page<MovieResponseDTO> searchByGenre(String genre, Pageable pageable){
-        var movies = movieRepository.findByGenre(genre, pageable);
-
-        return movies.map(MovieMapper::toResponse);
-    }
-
-    // Find by age rating
-    public Page<MovieResponseDTO> searchByAgeRating(AgeRating ageRating, Pageable pageable){
-        var movies = movieRepository.findByAgeRating(ageRating, pageable);
-
-        return movies.map(MovieMapper::toResponse);
+        return movieRepository.findAll(specification, pageable).map(MovieMapper::toResponse);
     }
 
     // Update movie
