@@ -21,6 +21,7 @@ public record UpdateMovieRequestDto (
         Integer durationMinutes,
 
         @Pattern(regexp = ".*\\S.*", message = "Genre cannot be blank")
+        @Size(max = 25, message = "Genre must have at most 25 characters")
         String genre,
 
         AgeRating ageRating,
