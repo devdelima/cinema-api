@@ -2,7 +2,7 @@ package com.devdelima.cinemaapi.movie.controller;
 
 import com.devdelima.cinemaapi.movie.dto.CreateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.dto.MovieResponseDTO;
-import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
 import com.devdelima.cinemaapi.movie.service.MovieService;
 import com.devdelima.cinemaapi.shared.response.ApiResponse;
@@ -69,8 +69,7 @@ public class MovieController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ApiResponse<MovieResponseDTO>> update(
-            @PathVariable UUID id, @RequestBody @Valid UpdateMovieRequestDto request, HttpServletRequest httpRequest){
+    public ResponseEntity<ApiResponse<MovieResponseDTO>> update(@PathVariable UUID id, @RequestBody @Valid UpdateMovieRequestDTO request, HttpServletRequest httpRequest){
         return responseFactory.success(
                 HttpStatus.OK,
                 "Movie updated successfully",

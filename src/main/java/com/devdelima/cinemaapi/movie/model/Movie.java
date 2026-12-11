@@ -1,6 +1,6 @@
 package com.devdelima.cinemaapi.movie.model;
 
-import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -56,7 +56,7 @@ public class Movie {
         this.releaseDate = releaseDate;
     }
 
-    public void update(UpdateMovieRequestDto request){
+    public void update(UpdateMovieRequestDTO request){
         if(request.title() != null){
             this.title = request.title();
         }

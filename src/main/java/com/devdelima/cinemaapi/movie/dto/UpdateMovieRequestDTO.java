@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-public record UpdateMovieRequestDto (
+public record UpdateMovieRequestDTO(
 
         @Size(max = 100, message = "Title must have at most 100 characters")
         @Pattern(regexp = ".*\\S.*", message = "Title cannot be blank")

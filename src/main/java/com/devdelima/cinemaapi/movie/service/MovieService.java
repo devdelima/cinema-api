@@ -2,7 +2,7 @@ package com.devdelima.cinemaapi.movie.service;
 
 import com.devdelima.cinemaapi.movie.dto.CreateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.dto.MovieResponseDTO;
-import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.exception.MovieNotFoundException;
 import com.devdelima.cinemaapi.movie.exception.TitleAlreadyExistsException;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
@@ -56,7 +56,7 @@ public class MovieService {
 
     // Update movie
     @Transactional
-    public MovieResponseDTO update(UUID id, UpdateMovieRequestDto request){
+    public MovieResponseDTO update(UUID id, UpdateMovieRequestDTO request){
         var movie = movieRepository.findById(id).orElseThrow(
                 () -> new MovieNotFoundException(id));
 

@@ -1,7 +1,7 @@
 package com.devdelima.cinemaapi.movie.controller;
 
 import com.devdelima.cinemaapi.movie.dto.CreateMovieRequestDTO;
-import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
 import com.devdelima.cinemaapi.movie.model.Movie;
 import com.devdelima.cinemaapi.movie.repository.MovieRepository;
@@ -430,7 +430,7 @@ public class MovieControllerTest {
         @ParameterizedTest(name = "{1}")
         @MethodSource("invalidUpdateRequests")
         @DisplayName("rejects an invalid update request with 400")
-        void rejectsInvalidUpdateRequest(UpdateMovieRequestDto request, String expectedError) throws Exception {
+        void rejectsInvalidUpdateRequest(UpdateMovieRequestDTO request, String expectedError) throws Exception {
             var movie = givenMovie("Dune", "Sci-Fi", AgeRating.PG_13);
 
             mockMvc.perform(patch("/api/movies/" + movie.getId())
@@ -610,8 +610,8 @@ public class MovieControllerTest {
             return this;
         }
 
-        UpdateMovieRequestDto build() {
-            return new UpdateMovieRequestDto(
+        UpdateMovieRequestDTO build() {
+            return new UpdateMovieRequestDTO(
                     title, description, durationMinutes, genre, ageRating, releaseDate);
         }
     }
