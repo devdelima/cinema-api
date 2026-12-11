@@ -43,7 +43,7 @@ public class Room {
         this.type = type;
     }
 
-    public void updated(UpdateRoomRequestDTO request){
+    public void update(UpdateRoomRequestDTO request){
         if(request.name() != null){
             this.name = request.name();
         }
