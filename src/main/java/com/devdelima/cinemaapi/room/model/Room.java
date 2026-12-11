@@ -48,7 +48,7 @@ public class Room {
             this.name = request.name();
         }
 
-        if(request.capacity() != null || request.capacity() >= 0){
+        if(request.capacity() != null){
             this.capacity = request.capacity();
         }
 
