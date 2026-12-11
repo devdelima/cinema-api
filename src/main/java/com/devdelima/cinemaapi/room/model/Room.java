@@ -1,5 +1,6 @@
 package com.devdelima.cinemaapi.room.model;
 
+import com.devdelima.cinemaapi.room.dto.UpdateRoomRequestDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
