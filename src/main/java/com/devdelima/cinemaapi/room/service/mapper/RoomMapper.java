@@ -15,7 +15,7 @@ public class RoomMapper {
         );
     }
 
-    public static Room toDomain(RoomResponseDTO request) {
+    public static Room toEntity(RoomResponseDTO request) {
         return new Room(
                 request.name(),
                 request.capacity(),
