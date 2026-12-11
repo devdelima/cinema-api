@@ -1,6 +1,6 @@
 CREATE TABLE rooms
 (
-    id         UUID ORIMARY KEY,
+    id         UUID PRIMARY KEY,
     name       VARCHAR(100) NOT NULL UNIQUE,
     capacity   INTEGER      NOT NULL CHECK ( capacity > 0 ),
     type       VARCHAR(10)  NOT NULL CHECK ( type in ('STANDART', 'THREE_D', 'IMAX', 'VIP')),
