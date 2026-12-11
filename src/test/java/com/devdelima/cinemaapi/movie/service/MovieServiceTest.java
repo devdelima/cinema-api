@@ -72,6 +72,34 @@ public class MovieServiceTest {
 
             verify(repository, never()).save(any(Movie.class));
         }
+
+        @Test
+        @DisplayName("returns every field of the created movie")
+        void returnsEveryFieldOfTheCreatedMovie(){
+            when(repository.existsByTitleIgnoreCase("Dune")).thenReturn(false);
+            when(repository.save(any(Movie.class))).thenReturn(aMovie().build());
+
+            MovieResponseDTO result = service.create(aRequest().build());
+
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.description()).isEqualTo("A young heir on a desert planet");
+            assertThat(result.durationMinutes()).isEqualTo(155);
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+            assertThat(result.ageRating()).isEqualTo(AgeRating.PG_13);
+            assertThat(result.releaseDate()).isEqualTo(LocalDate.of(2021, 10, 22));
+        }
+
+        @Test
+        @DisplayName("rejects a title that differs only by case")
+        void rejectsTitleThatDiffersOnlyByCase(){
+            when(repository.existsByTitleIgnoreCase("dune")).thenReturn(true);
+
+            assertThatThrownBy(() -> service.create(aRequest().withTitle("dune").build()))
+                    .isInstanceOf(TitleAlreadyExistsException.class)
+                    .hasMessageContaining("dune");
+
+            verify(repository, never()).save(any(Movie.class));
+        }
     }
 
     @Nested
@@ -94,6 +122,21 @@ public class MovieServiceTest {
             assertThatThrownBy(() -> service.findById(id))
                     .isInstanceOf(MovieNotFoundException.class)
                     .hasMessageContaining(id.toString());
+        }
+
+        @Test
+        @DisplayName("returns every field of the movie")
+        void returnsEveryFieldOfTheMovie(){
+            UUID id = givenMovieExists();
+
+            MovieResponseDTO result = service.findById(id);
+
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.description()).isEqualTo("A young heir on a desert planet");
+            assertThat(result.durationMinutes()).isEqualTo(155);
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+            assertThat(result.ageRating()).isEqualTo(AgeRating.PG_13);
+            assertThat(result.releaseDate()).isEqualTo(LocalDate.of(2021, 10, 22));
         }
     }
 
@@ -216,6 +259,98 @@ public class MovieServiceTest {
                     .isInstanceOf(MovieNotFoundException.class)
                     .hasMessageContaining(id.toString());
         }
+
+        @Test
+        @DisplayName("accepts the same title with different case")
+        void acceptsTheSameTitleWithDifferentCase(){
+            UUID id = givenMovieExists();
+
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto("DUNE", null, null, null, null, null);
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.title()).isEqualTo("DUNE");
+
+            verify(repository, never()).existsByTitleIgnoreCase(any());
+        }
+
+        @Test
+        @DisplayName("updates only description")
+        void updatesOnlyDescription(){
+            UUID id = givenMovieExists();
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, "A new description", null, null, null, null);
+
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.description()).isEqualTo("A new description");
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+            assertThat(result.durationMinutes()).isEqualTo(155);
+        }
+
+        @Test
+        @DisplayName("updates only the duration")
+        void updatesOnlyTheDuration(){
+            UUID id = givenMovieExists();
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, 180, null, null, null);
+
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+            assertThat(result.durationMinutes()).isEqualTo(180);
+        }
+
+        @Test
+        @DisplayName("updates only genre")
+        void updatesOnlyGenre(){
+            UUID id = givenMovieExists();
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, "Drama", null, null);
+
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.genre()).isEqualTo("Drama");
+            assertThat(result.durationMinutes()).isEqualTo(155);
+        }
+
+        @Test
+        @DisplayName("updates only the age rating")
+        void updatesOnlyTheAgeRating(){
+            UUID id = givenMovieExists();
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, null, AgeRating.R, null);
+
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.ageRating()).isEqualTo(AgeRating.R);
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+        }
+
+        @Test
+        @DisplayName("updates only the relase date")
+        void updatesOnlyTheRelaseDate(){
+            UUID id = givenMovieExists();
+            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, null, null, LocalDate.of(2024, 3, 1));
+
+            when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
+
+            MovieResponseDTO result = service.update(id, request);
+
+            assertThat(result.releaseDate()).isEqualTo(LocalDate.of(2024, 3, 1));
+            assertThat(result.title()).isEqualTo("Dune");
+            assertThat(result.genre()).isEqualTo("Sci-Fi");
+            assertThat(result.durationMinutes()).isEqualTo(155);
+        }
     }
 
     @Nested
@@ -286,7 +421,7 @@ public class MovieServiceTest {
 
     private static class MovieBuilder{
         private String title = "Dune";
-        private String description = "A young heir on a desert planet.";
+        private String description = "A young heir on a desert planet";
         private int durationMinutes = 155;
         private String genre = "Sci-Fi";
         private AgeRating ageRating = AgeRating.PG_13;
