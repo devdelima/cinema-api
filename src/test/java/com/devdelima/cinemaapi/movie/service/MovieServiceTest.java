@@ -2,7 +2,7 @@ package com.devdelima.cinemaapi.movie.service;
 
 import com.devdelima.cinemaapi.movie.dto.CreateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.dto.MovieResponseDTO;
-import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDto;
+import com.devdelima.cinemaapi.movie.dto.UpdateMovieRequestDTO;
 import com.devdelima.cinemaapi.movie.exception.MovieNotFoundException;
 import com.devdelima.cinemaapi.movie.exception.TitleAlreadyExistsException;
 import com.devdelima.cinemaapi.movie.model.AgeRating;
@@ -174,7 +174,7 @@ public class MovieServiceTest {
         @DisplayName("updates only the provided fields")
         void updatesOnlyTheProvidedFields(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(
                     "Dune: Part Two", null, null, null, null, null);
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -189,7 +189,7 @@ public class MovieServiceTest {
         @DisplayName("updates every field when the request is complete")
         void updatesEveryFieldWhenTheRequestIsComplete(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(
                     "Interstellar",
                     "Explorers travel through a wormhole",
                     169,
@@ -213,7 +213,7 @@ public class MovieServiceTest {
         @DisplayName("keeps the movie unchanged when the request is empty")
         void keepTheMovieUnchangedWhenTheRequestIsEmpty(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, null, null, null, null, null);
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
             MovieResponseDTO result = service.update(id, request);
@@ -226,7 +226,7 @@ public class MovieServiceTest {
         @DisplayName("accepts keeping the same title")
         void acceptsKeepingTheSameTitle(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto("Dune", null, null, null,  null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO("Dune", null, null, null,  null, null);
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
             MovieResponseDTO result = service.update(id, request);
@@ -239,7 +239,7 @@ public class MovieServiceTest {
         @DisplayName("rejects a title that belongs to another movie")
         void rejectsATitleThatBelongsToAnotherMovie(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto("Interstellar", null, null, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO("Interstellar", null, null, null, null, null);
             when(repository.existsByTitleIgnoreCase("Interstellar")).thenReturn(true);
 
             assertThatThrownBy(() -> service.update(id, request))
@@ -253,7 +253,7 @@ public class MovieServiceTest {
         @DisplayName("throws MovieNotFound when the movie dows no exist")
         void throwsMovieNotFoundWhenTheMovieDoesNotExist(){
             UUID id = givenMovieDoesNotExist();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto("Dune: Part Two", null, null, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO("Dune: Part Two", null, null, null, null, null);
 
             assertThatThrownBy(() -> service.update(id, request))
                     .isInstanceOf(MovieNotFoundException.class)
@@ -265,7 +265,7 @@ public class MovieServiceTest {
         void acceptsTheSameTitleWithDifferentCase(){
             UUID id = givenMovieExists();
 
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto("DUNE", null, null, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO("DUNE", null, null, null, null, null);
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
             MovieResponseDTO result = service.update(id, request);
@@ -279,7 +279,7 @@ public class MovieServiceTest {
         @DisplayName("updates only description")
         void updatesOnlyDescription(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, "A new description", null, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, "A new description", null, null, null, null);
 
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -295,7 +295,7 @@ public class MovieServiceTest {
         @DisplayName("updates only the duration")
         void updatesOnlyTheDuration(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, 180, null, null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, null, 180, null, null, null);
 
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -310,7 +310,7 @@ public class MovieServiceTest {
         @DisplayName("updates only genre")
         void updatesOnlyGenre(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, "Drama", null, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, null, null, "Drama", null, null);
 
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -325,7 +325,7 @@ public class MovieServiceTest {
         @DisplayName("updates only the age rating")
         void updatesOnlyTheAgeRating(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, null, AgeRating.R, null);
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, null, null, null, AgeRating.R, null);
 
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -340,7 +340,7 @@ public class MovieServiceTest {
         @DisplayName("updates only the relase date")
         void updatesOnlyTheRelaseDate(){
             UUID id = givenMovieExists();
-            UpdateMovieRequestDto request = new UpdateMovieRequestDto(null, null, null, null, null, LocalDate.of(2024, 3, 1));
+            UpdateMovieRequestDTO request = new UpdateMovieRequestDTO(null, null, null, null, null, LocalDate.of(2024, 3, 1));
 
             when(repository.save(any(Movie.class))).thenAnswer(i -> i.getArgument(0));
 
